@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LegalCartBlox</title>
+<style>
+    body { font-family: Arial, sans-serif; text-align: center; padding: 20px; background: #f2f2f2; }
+    button { margin: 10px; padding: 10px 20px; font-size: 16px; cursor: pointer; }
+    .hidden { display: none; }
+    .product { border: 1px solid #ccc; padding: 15px; margin: 10px auto; width: 250px; background: #fff; }
+    input { padding: 5px; width: 150px; }
+    #bot-label { margin-top: 20px; font-weight: bold; color: #333; }
+</style>
+</head>
+<body>
+
+<h1 id="title">LegalCartBlox</h1>
+
+<button onclick="switchLang()"><span id="lang-btn">FR/EN</span></button>
+
+<div id="home">
+    <h2 id="choose-game">Choisis un jeu :</h2>
+    <button onclick="chooseGame('steal')" id="btn-steal">Steal a Brainrot</button>
+    <button onclick="chooseGame('grow')" id="btn-grow">Grow a Garden</button>
+</div>
+
+<div id="products" class="hidden"></div>
+
+<div id="checkout" class="hidden">
+    <h3 id="checkout-title"></h3>
+    <p id="checkout-price"></p>
+    <p id="checkout-stock"></p>
+    <input type="text" id="username" placeholder="Your Roblox username">
+    <button onclick="placeOrder()" id="get-btn">Get</button>
+    <div id="bot-label" class="hidden"></div>
+</div>
+
+<script>
+let lang = 'fr';
+
+const texts = {
+    fr: {
+        chooseGame: "Choisis un jeu :",
+        enterUsername: "Ton pseudo Roblox",
+        getBtn: "Get",
+        stockEmpty: "Stock épuisé !",
+        enterUsernameAlert: "Entre ton pseudo Roblox !",
+        orderInProgress: "Commande en cours pour",
+        orderComplete: "Commande terminée !",
+        usernameBot: "Username Bot : LegalCartBot_001"
+    },
+    en: {
+        chooseGame: "Choose a game:",
+        enterUsername: "Your Roblox username",
+        getBtn: "Get",
+        stockEmpty: "Out of stock!",
+        enterUsernameAlert: "Enter your Roblox username!",
+        orderInProgress: "Order in progress for",
+        orderComplete: "Order complete!",
+        usernameBot: "Username Bot : LegalCartBot_001"
+    }
+};
+
+const games = {
+    steal: [
+        {name: "Cocophanto Elephanto", price: "2 Mythics", stock: 2},
+        {name: "Girafa Celeste", price: "3 Brainrots Mythics", stock: 1},
+        {name: "Lucky Block Secret", price: "4 Brainrots Gods", stock: 12}
+    ],
+    grow: [
+        {name: "Racoon", price: "1T Sheckles", stock: 3},
+        {name: "Kitsune", price: "100B", stock: 9},
+        {name: "Disco Bee", price: "Free", stock: 23}
+    ]
+};
+
+let currentGame = '';
+let currentProduct = null;
+
+function switchLang() {
+    lang = lang === 'fr' ? 'en' : 'fr';
+    document.getElementById('choose-game').innerText = texts[lang].chooseGame;
+    document.getElementById('username').placeholder = texts[lang].enterUsername;
+    document.getElementById('get-btn').innerText = texts[lang].getBtn;
+}
+
+function chooseGame(game) {
+    currentGame = game;
+    const productDiv = document.getElementById('products');
+    productDiv.innerHTML = `<h2>${game === 'steal' ? 'Steal a Brainrot' : 'Grow a Garden'}:</h2>`;
+    games[game].forEach((p, index) => {
+        productDiv.innerHTML += `<div class="product">
+            <button onclick="chooseProduct(${index})">${p.name}</button>
+        </div>`;
+    });
+    document.getElementById('home').classList.add('hidden');
+    productDiv.classList.remove('hidden');
+}
+
+function chooseProduct(index) {
+    currentProduct = games[currentGame][index];
+    document.getElementById('checkout-title').innerText = currentProduct.name;
+    document.getElementById('checkout-price').innerText = "Price: " + currentProduct.price;
+    document.getElementById('checkout-stock').innerText = "Stock: " + currentProduct.stock;
+    document.getElementById('products').classList.add('hidden');
+    document.getElementById('checkout').classList.remove('hidden');
+    document.getElementById('bot-label').classList.add('hidden');
+}
+
+function placeOrder() {
+    const username = document.getElementById('username').value;
+    if(!username) { alert(texts[lang].enterUsernameAlert); return; }
+    if(currentProduct.stock <= 0) { alert(texts[lang].stockEmpty); return; }
+
+    // afficher le label bot
+    const botLabel = document.getElementById('bot-label');
+    botLabel.innerText = `${texts[lang].usernameBot} (${texts[lang].orderInProgress} ${username})`;
+    botLabel.classList.remove('hidden');
+
+    setTimeout(() => {
+        botLabel.innerText = texts[lang].orderComplete;
+        currentProduct.stock--;
+        setTimeout(() => {
+            document.getElementById('checkout').classList.add('hidden');
+            document.getElementById('home').classList.remove('hidden');
+            document.getElementById('username').value = '';
+            botLabel.classList.add('hidden');
+        }, 2000);
+    }, 5000);
+}
+</script>
+
+</body>
+</html>
